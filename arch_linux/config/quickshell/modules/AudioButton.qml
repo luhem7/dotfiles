@@ -29,7 +29,7 @@ BarButton {
 		else node.audio.muted = !muted;
 	}
 	onScrolled: steps => {
-		if (node?.audio) node.audio.volume = Math.max(0, Math.min(1.5, volume + steps * 0.05));
+		if (node?.audio) node.audio.volume = Math.max(0, Math.min(1.5, volume + steps * 0.025));
 	}
 
 	// Audio properties are only live while the node is bound by a tracker.
