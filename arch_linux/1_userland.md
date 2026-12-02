@@ -352,8 +352,6 @@ lpoptions -p Brother_DCP_L2640DW -o sides=two-sided-long-edge
 
 Test print with `lp /usr/share/cups/data/testprint`.
 
-**TODO** Verify the queue with a test print once I have paper.
-
 ### Scanning
 `sane-airscan` needs to be told where the scanner is, since its automatic discovery depends on Avahi. In `/etc/sane.d/airscan.conf`, under `[devices]`:
 ```ini
