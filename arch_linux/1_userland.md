@@ -327,6 +327,49 @@ I even made a custom alias called `system_update` that takes care of running a t
 
 
 
+## Printing and Scanning
+My printer is a Brother DCP-L2640DW on the home Wi-Fi. It supports AirPrint / IPP Everywhere for printing and eSCL for scanning, so the whole thing runs driverless — no Brother drivers, no AUR packages, no Brother account. I joined it to Wi-Fi with Brother's phone app, then reserved its IP on the router so it never changes.
+
+The phone app can scan too, but anything sensitive goes through this route instead: everything stays on my LAN and on my disk, and I'm not trusting Brother's privacy policy to keep it that way.
+
+```bash
+sudo pacman -S cups sane-airscan simple-scan
+sudo systemctl enable --now cups.service
+```
+
+**Why not `cups-browsed` or Avahi?** `cups-browsed` (an optional dep of `cups`) auto-discovers network printers through Avahi. I only have the one printer at a fixed IP, and mDNS on this machine is already handled by `systemd-resolved` (see the networking section), so I point everything straight at the IP and keep `avahi-daemon` disabled. It's also one less daemon listening on the network — `cups-browsed` was the entry point for a remote code execution bug back in 2024 (CVE-2024-47176).
+
+### Printing
+```bash
+sudo lpadmin -p Brother_DCP_L2640DW -E -v ipps://<printer-ip>/ipp/print -m everywhere -D "Brother DCP-L2640DW"
+lpoptions -d Brother_DCP_L2640DW
+lpoptions -p Brother_DCP_L2640DW -o sides=two-sided-long-edge
+```
+> `-m everywhere` asks the printer for its capabilities and builds the queue from that, instead of needing a driver
+> `-E` *after* `-p` enables the queue and lets it accept jobs (before `-p` it means "use encryption" instead)
+> `ipps://` keeps print jobs encrypted on the Wi-Fi
+> `lpoptions` sets my user's default printer and makes double sided printing the default
+
+Test print with `lp /usr/share/cups/data/testprint`.
+
+**TODO** Verify the queue with a test print once I have paper.
+
+### Scanning
+`sane-airscan` needs to be told where the scanner is, since its automatic discovery depends on Avahi. In `/etc/sane.d/airscan.conf`, under `[devices]`:
+```ini
+"Brother DCP-L2640DW" = https://<printer-ip>/eSCL/, eSCL
+```
+and under `[options]`, turn off discovery so it doesn't go looking on every scan:
+```ini
+discovery = disable
+```
+
+`scanimage -L` should now list an `airscan:` device for the Brother. After that, scanning is just opening Document Scanner (`simple-scan`), scanning, and saving as PDF. Its crop tool is handy for trimming the page down to the actual document.
+
+**The catch:** the document feeder only scans one side. For double sided originals, scan the stack, flip it over and scan it again, then use simple-scan's page reorder option to interleave the fronts and backs.
+
+
+
 ## Fetch today's weather
 `curl 'v2.wttr.in/Raleigh?u'`
 
