@@ -352,6 +352,12 @@ lpoptions -p Brother_DCP_L2640DW -o sides=two-sided-long-edge
 
 Test print with `lp /usr/share/cups/data/testprint`.
 
+**Not keeping copies of printed documents.** For privacy, I don't want CUPS holding on to what I print. By default it keeps a copy of each document in `/var/spool/cups/` for a day after printing. In `/etc/cups/cupsd.conf` (edit with `sudoedit`):
+```
+PreserveJobFiles No
+```
+then `sudo systemctl restart cups`. Job history (title, user, size, time) is still kept, since that's useful and the default `PreserveJobHistory Yes` handles it. That history includes the job title, which is usually the filename, so for anything sensitive I print with a neutral title: `lp -t "document" file.pdf`.
+
 ### Scanning
 `sane-airscan` needs to be told where the scanner is, since its automatic discovery depends on Avahi. In `/etc/sane.d/airscan.conf`, under `[devices]`:
 ```ini
