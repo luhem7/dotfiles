@@ -92,6 +92,8 @@ PanelWindow {
 			isSink: false
 		}
 
+		Wifi {}
+
 		Screenshot {}
 
 		RecordingIndicator {}

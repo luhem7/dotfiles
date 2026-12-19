@@ -14,6 +14,8 @@ Singleton {
 	readonly property string camera: String.fromCodePoint(0xF0100)
 	readonly property string record: String.fromCodePoint(0xF044B)
 	readonly property string docker: String.fromCodePoint(0xF0868)
+	readonly property string wifi: String.fromCodePoint(0xF05A9)
+	readonly property string wifiOff: String.fromCodePoint(0xF05AA)
 	readonly property string sleep: String.fromCodePoint(0xF0594)
 	readonly property string prev: String.fromCodePoint(0xF04AE)
 	readonly property string next: String.fromCodePoint(0xF04AD)
