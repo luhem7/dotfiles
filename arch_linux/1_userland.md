@@ -96,7 +96,15 @@ sudo systemctl enable --now systemd-timesyncd
 ```
 Verify with `timedatectl` — you want `System clock synchronized: yes` and `NTP service: active`. The first sync can take a few seconds after starting; `timedatectl timesync-status` shows which server it used.
 
-**TODO** Setup firewalls here when you decide to open up this system to LAN.
+### Firewall
+The firewall config for this machine is deliberately kept out of this repo.
+
+To set one up, write the rules to `/etc/nftables.conf` (Arch ships a starting example there), check them, then load them now and at every boot:
+```bash
+sudo nft -c -f /etc/nftables.conf
+sudo systemctl enable --now nftables
+```
+Verify with `sudo nft list ruleset`.
 
 
 
