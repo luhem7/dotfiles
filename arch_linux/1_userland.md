@@ -106,6 +106,23 @@ sudo systemctl enable --now nftables
 ```
 Verify with `sudo nft list ruleset`.
 
+### Keeping a VPN working after sleep
+By default, `systemd-networkd` removes any routing rules it didn't create, and it does this cleanup whenever the PC wakes. My VPN provider's app relies on its own rules to send traffic into the tunnel, so without them it says "Connected" while nothing loads. Tell networkd to leave other programs' rules alone:
+```bash
+sudo mkdir -p /etc/systemd/networkd.conf.d
+sudo vim /etc/systemd/networkd.conf.d/vpn.conf
+```
+Add the following lines:
+```ini
+[Network]
+ManageForeignRoutingPolicyRules=no
+```
+Then restart networkd, and reconnect the VPN so that its rules are in place:
+```bash
+sudo systemctl restart systemd-networkd
+```
+Verify by sleeping and waking the PC, then running `ip rule`. There should be a `not from all fwmark ...` line, which is the VPN's.
+
 
 
 ## nVidia Setup
